@@ -1,0 +1,17 @@
+{
+  "name": "training-tracker-api",
+  "main": "src/index.js",
+  "compatibility_date": "2026-01-01",
+  "vars": {
+    // Origin only: no path and no trailing slash
+    "ALLOWED_ORIGIN": "https://gombosh.github.io"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "training-tracker",
+      "database_id": "b6e98a99-6a7f-4436-8dd3-e0e9a53fecad",
+      "migrations_dir": "migrations"
+    }
+  ]
+}

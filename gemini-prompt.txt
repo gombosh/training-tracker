@@ -1,0 +1,11 @@
+Build a training tracker website as one HTML file, in Hebrew, right to left. It must work well on a phone and on a computer.
+
+Rules for saving data, in this version and every later version:
+1. Put <script src="storage.js"></script> in the <head>. This file already exists on my site. Do not write it, change it or copy it into the page.
+2. When the page opens, call: const data = await loadData(). It returns the saved object, or null the first time.
+3. After every change, call: await saveData(data) with the whole object. If it fails, storage.js shows the message, so just catch the error.
+4. If window.loadData does not exist, we are in the preview: use made-up example data in memory and show a small "preview" label.
+5. Never use localStorage, cookies or any other storage.
+6. Keep a "version" number in the object. Never rename or remove existing fields. If the format must change, convert the old data without losing anything.
+7. Never put real names, a school, a phone number or a password in the code.
+8. Always give me the complete HTML file, not only the part that changed.

@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>מסלול NBA וחיים טובים | לוח משימות יומי</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="storage.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&family=Rubik:wght@600;700;800;900&display=swap');
+
+    :root {
+      --bg-cream: #fff1b8;
+      --bg-card: #ffb85c;
+      --bg-card-inner: #ffcf7d;
+      --accent-red: #e63928;
+      --accent-orange: #ff7b29;
+      --ink-dark: #2d1e12;
+      --paper-bg: #fffdf7;
+      --paper-line: #dbeafe;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Assistant', 'Rubik', sans-serif;
+      background-color: var(--bg-cream);
+      background-image:
+        radial-gradient(circle at 12% 14%, rgba(163, 230, 53, 0.25) 0%, rgba(163, 230, 53, 0) 24%),
+        radial-gradient(circle at 86% 22%, rgba(255, 138, 61, 0.22) 0%, rgba(255, 138, 61, 0) 26%),
+        radial-gradient(circle at 22% 84%, rgba(251, 146, 60, 0.22) 0%, rgba(251, 146, 60, 0) 25%),
+        radial-gradient(circle at 80% 82%, rgba(52, 211, 153, 0.18) 0%, rgba(52, 211, 153, 0) 26%);
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Rubik', 'Assistant', sans-serif;
+    }
+
+    /* רקע משפטים עדין בהשראת התמונה המקורית */
+    .bg-watermark {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+      opacity: 0.11;
+      user-select: none;
+    }
+
+    .watermark-pill {
+      position: absolute;
+      padding: 10px 22px;
+      border-radius: 26px;
+      font-family: 'Rubik', sans-serif;
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    }
+
+    /* מחברת סיכום יומי בסגנון התמונה */
+    .spiral-notebook {
+      background: var(--paper-bg);
+      border: 2px solid #3f2e21;
+      border-radius: 18px;
+      box-shadow: 0 10px 24px rgba(45, 30, 18, 0.14);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .spiral-top {
+      display: flex;
+      justify-content: space-evenly;
+      align-items: center;
+      padding: 10px 14px 6px;
+      background: linear-gradient(to bottom, #f5e6c8, #fffdf7);
+      border-bottom: 1.5px dashed #9ca3af;
+    }
+
+    .spiral-ring {
+      width: 14px;
+      height: 22px;
+      border: 3px solid #3f2e21;
+      border-bottom: none;
+      border-radius: 12px 12px 0 0;
+      background: transparent;
+    }
+
+    .ruled-textarea {
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 29px,
+        var(--paper-line) 30px
+      );
+      line-height: 30px;
+      background-attachment: local;
+    }
+
+    .task-pill {
+      background: linear-gradient(180deg, #ffc266 0%, #ffa940 100%);
+      border: 2.5px solid #e63928;
+      border-radius: 28px;
+      box-shadow: 0 5px 0 rgba(230, 57, 40, 0.22);
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .task-pill:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 7px 0 rgba(230, 57, 40, 0.26);
+    }
+
+    .cat-btn {
+      border: 2.5px solid #e63928;
+      transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .cat-btn:hover {
+      transform: translateX(-3px);
+    }
+
+    .cat-btn.active {
+      background: linear-gradient(180deg, #ff8533 0%, #ff5e1a 100%);
+      color: #ffffff;
+      box-shadow: 0 5px 0 #b91c1c;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .pop-in {
+      animation: popIn 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen text-[#2d1e12] selection:bg-[#ff7675] selection:text-white">
+  <!-- משפטים עדינים ברקע -->
+  <div class="bg-watermark" aria-hidden="true">
+    <div class="watermark-pill text-3xl bg-[#ff9f43] -rotate-12 top-16 right-[22%]">התקדמות!</div>
+    <div class="watermark-pill text-4xl bg-[#ff7675] rotate-6 top-20 left-[38%]">לא לוותר!</div>
+    <div class="watermark-pill text-3xl bg-[#7bed9f] rotate-3 top-[38%] right-[8%]">חזק!</div>
+    <div class="watermark-pill text-3xl bg-[#70a1ff] -rotate-6 bottom-24 left-[16%]">להאמין בזה!</div>
+  </div>
+
+  <div id="app" inert style="opacity: 0.4" class="relative z-10 max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6">
+    <!-- שורה עליונה: מדדים, התקדמות, דרגה וכותרת -->
+    <header class="space-y-4 mb-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-[#fff8dc]/90 border-2 border-[#e63928]/40 rounded-3xl px-4 py-3 shadow-sm">
+        <!-- מונה כוח ולב -->
+        <div class="flex items-center gap-4">
+          <div class="flex items-center gap-1.5 bg-[#ffe58f] border border-[#e63928]/40 px-3 py-1.5 rounded-2xl">
+            <span class="font-extrabold text-lg sm:text-xl" id="totalPowerDisplay">0</span>
+            <span class="text-xl sm:text-2xl" title="נקודות כוח וכושר">💪</span>
+          </div>
+          <div class="flex items-center gap-1.5 bg-[#ffd6e0] border border-[#e63928]/40 px-3 py-1.5 rounded-2xl">
+            <span class="font-extrabold text-lg sm:text-xl" id="totalHeartDisplay">0</span>
+            <span class="text-xl sm:text-2xl" title="נקודות לב, בריאות והרגשה טובה">❤️</span>
+          </div>
+        </div>
+
+        <!-- פס התקדמות לדרגה הבאה -->
+        <div class="flex-1 min-w-[210px] max-w-md mx-auto">
+          <div class="flex items-center justify-between text-xs font-bold mb-1 px-1">
+            <span id="rankProgressLabel">התקדמות לדרגה הבאה</span>
+            <span id="xpFractionText">0 / 100</span>
+          </div>
+          <div class="w-full h-7 rounded-full bg-[#ffd591] border-2 border-[#e63928] p-0.5 overflow-hidden shadow-inner">
+            <div
+              id="xpProgressBar"
+              class="h-full rounded-full bg-gradient-to-r from-[#ff922b] via-[#ff6b2b] to-[#e63928] transition-all duration-300 flex items-center justify-center text-white font-extrabold text-xs sm:text-sm"
+              style="width: 0%"
+            ></div>
+          </div>
+        </div>
+
+        <!-- דרגה נוכחית + רצף ימים של לפחות 3 משימות -->
+        <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+          <div class="bg-gradient-to-b from-[#ff9e44] to-[#ff7426] text-white border-2 border-[#e63928] rounded-2xl px-4 py-1.5 shadow">
+            <div class="text-[11px] font-bold opacity-95 leading-none">הדרגה שלך</div>
+            <div class="font-display font-black text-lg sm:text-xl leading-tight" id="rankTitleDisplay">דרגה 1 · רוקי</div>
+          </div>
+
+          <div
+            id="streakBadge"
+            class="bg-[#fffdf7] border-2 border-[#e63928] rounded-2xl px-3.5 py-1.5 shadow flex items-center gap-2"
+            title="רצף ימים רצופים שבהם השלמת לפחות 3 משימות"
+          >
+            <span class="text-2xl">🔥</span>
+            <div>
+              <div class="text-[11px] font-bold text-[#7c4a21] leading-none">רצף (3+ ביום)</div>
+              <div class="font-extrabold text-base sm:text-lg leading-tight" id="streakCountDisplay">0 ימים</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- כותרת ראשית וסטטוס תאריך / החלפת משימות -->
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div>
+          <h1 class="font-display font-black text-2xl sm:text-4xl text-[#d9261c] underline decoration-4 underline-offset-4">
+            לוח משימות יומי · NBA וחיים טובים
+          </h1>
+          <p class="text-sm sm:text-base font-semibold text-[#4a321f] mt-1">
+            לבנות גוף חזק, ראש חד, הרגשה טובה ושגרה שגורמת לך להגיע לאימונים ולשרוף את המגרש.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="todayDateBadge" class="bg-[#fff8dc] border-2 border-[#e63928]/50 rounded-2xl px-3.5 py-2 text-xs sm:text-sm font-extrabold"></span>
+          <button
+            id="rerollTasksBtn"
+            type="button"
+            class="bg-gradient-to-b from-[#ff9e44] to-[#ff6b2b] hover:brightness-105 active:translate-y-0.5 text-white font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-2xl border-2 border-[#c92a2a] shadow cursor-pointer transition"
+          >
+            🔄 החלף משימות היום
+          </button>
+          <button
+            id="resetDayBtn"
+            type="button"
+            class="bg-[#fffdf7] hover:bg-[#ffe8cc] active:translate-y-0.5 text-[#2d1e12] font-extrabold text-xs sm:text-sm px-3.5 py-2.5 rounded-2xl border-2 border-[#e63928] shadow cursor-pointer transition"
+          >
+            איפוס סימוני היום
+          </button>
+        </div>
+      </div>
+
+      <!-- מד יומי של 3 משימות מינימום לרצף -->
+      <div class="bg-[#fff8dc] border-2 border-[#e63928]/50 rounded-2xl p-3 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl">🏀</span>
+          <div>
+            <div class="font-extrabold text-sm sm:text-base" id="dailyGoalStatusText">
+              יעד רצף יומי: השלם לפחות 3 משימות היום (0 / 3)
+            </div>
+            <div class="text-xs text-[#5c3d24] font-semibold">
+              כל משימה מוסיפה נקודות כוח ולב ומקדמת אותך לדרגה גבוהה יותר. המשימות מתחלפות אוטומטית בכל יום חדש.
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 self-start sm:self-center" id="threeTaskDots">
+          <span class="w-4 h-4 rounded-full border-2 border-[#e63928] bg-white inline-block"></span>
+          <span class="w-4 h-4 rounded-full border-2 border-[#e63928] bg-white inline-block"></span>
+          <span class="w-4 h-4 rounded-full border-2 border-[#e63928] bg-white inline-block"></span>
+        </div>
+      </div>
+    </header>
+
+    <!-- אזור מרכזי: קטגוריות מימין ורשימת משימות משמאל -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <!-- עמודת קטגוריות (ימין ב-RTL) -->
+      <aside class="lg:col-span-4 space-y-4">
+        <div class="bg-[#ffbe6b] border-2 border-[#e63928] rounded-3xl p-4 shadow">
+          <h2 class="font-display font-black text-xl text-center bg-[#ff8c3b] text-white border-2 border-[#e63928] rounded-2xl py-2 mb-3 shadow-sm">
+            קטגוריות
+          </h2>
+          <div id="categoriesContainer" class="space-y-2.5"></div>
+        </div>
+      </aside>
+
+      <!-- רשימת המשימות היומיות -->
+      <section class="lg:col-span-8 space-y-4">
+        <div class="flex items-center justify-between bg-[#fff8dc] border-2 border-[#e63928]/50 rounded-2xl px-4 py-2.5">
+          <div>
+            <h2 id="activeCategoryTitle" class="font-display font-black text-lg sm:text-xl text-[#2d1e12]">משימות יומיות</h2>
+            <p id="activeCategoryDesc" class="text-xs sm:text-sm text-[#5c3d24] font-semibold">כל המשימות שנבחרו להיום</p>
+          </div>
+          <div class="text-left">
+            <span class="text-xs font-bold text-[#6e472b] block">הושלמו היום</span>
+            <span id="completedCountBadge" class="font-display font-black text-lg text-[#d9261c]">0 / 0</span>
+          </div>
+        </div>
+
+        <div id="tasksContainer" class="space-y-3.5"></div>
+      </section>
+    </main>
+
+    <!-- מסלול הדרגות - אחרי המשימות היומיות ולפני סיכום החוויה היומית -->
+    <section class="mt-8 bg-[#fff8dc] border-2 border-[#e63928]/60 rounded-3xl p-4 sm:p-5 shadow-sm max-w-4xl">
+      <h2 class="font-display font-extrabold text-lg sm:text-xl text-[#c92a2a] mb-3">🏆 מסלול הדרגות שלך</h2>
+      <ul id="ranksList" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm font-bold"></ul>
+    </section>
+
+    <!-- מחברת סיכום חוויה יומית - ממוקמת הכי למטה בדף -->
+    <section class="mt-10 pt-2">
+      <div class="mb-3">
+        <h2 class="font-display font-black text-2xl sm:text-3xl text-[#d9261c] underline decoration-4 underline-offset-4 inline-block">
+          סיכום חוויה יומית
+        </h2>
+      </div>
+
+      <div class="spiral-notebook max-w-4xl">
+        <div class="spiral-top" aria-hidden="true">
+          <span class="spiral-ring"></span>
+          <span class="spiral-ring"></span>
+          <span class="spiral-ring"></span>
+          <span class="spiral-ring"></span>
+          <span class="spiral-ring"></span>
+          <span class="spiral-ring"></span>
+          <span class="spiral-ring"></span>
+          <span class="spiral-ring"></span>
+          <span class="spiral-ring"></span>
+          <span class="spiral-ring"></span>
+          <span class="spiral-ring"></span>
+          <span class="spiral-ring"></span>
+        </div>
+
+        <div class="p-4 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#2d1e12]/20 pb-2">
+            <h3 class="font-display font-black text-xl sm:text-2xl underline underline-offset-4">
+              סיכום יומי
+            </h3>
+            <span id="journalSavedStatus" class="text-xs sm:text-sm font-bold text-emerald-700 bg-emerald-100 border border-emerald-300 px-3 py-1 rounded-full">
+              טוען...
+            </span>
+          </div>
+
+          <textarea
+            id="dailyJournalInput"
+            rows="7"
+            placeholder="איך הרגשתי היום? איך עבר האימון או יום הכדורסל? במה הייתי חזק ובמה כדאי להשתפר מחר..."
+            class="ruled-textarea w-full bg-transparent text-[#2d1e12] font-semibold text-base sm:text-lg focus:outline-none resize-y rounded-xl p-2"
+          ></textarea>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-200">
+            <div class="flex items-center gap-2 text-2xl select-none" aria-hidden="true">
+              <span>🌈</span>
+              <span>🏀</span>
+              <span>💪</span>
+            </div>
+
+            <button
+              id="saveJournalBtn"
+              type="button"
+              class="bg-gradient-to-b from-[#ff9e44] to-[#ff6b2b] hover:brightness-105 active:translate-y-0.5 text-white font-extrabold text-sm px-5 py-2 rounded-2xl border-2 border-[#c92a2a] shadow cursor-pointer transition"
+            >
+              שמור סיכום יום
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- תיבת הודעה מותאמת (ללא alert) -->
+  <div
+    id="toastMessage"
+    class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-[#2d1e12] text-white font-bold text-sm sm:text-base px-5 py-3 rounded-2xl shadow-xl border-2 border-[#ffb85c] pop-in"
+    role="status"
+    aria-live="polite"
+  ></div>
+
+  <script>
+    // storage.js קיים רק באתר האמיתי. בלעדיו זו תצוגה מקדימה ושום דבר לא נשמר.
+    const IS_PREVIEW = typeof window.loadData !== 'function';
+    const JOURNAL_STATUS = IS_PREVIEW ? 'תצוגה מקדימה - לא נשמר' : 'נשמר אוטומטית בענן';
+
+    const CATEGORIES = [
+      { id: 'all', name: 'משימות יומיות', icon: '📅', desc: 'כל המשימות שנבחרו להיום' },
+      { id: 'nba', name: 'חלום ה-NBA', icon: '🏀', desc: 'כדורסל, עבודה קשה ולשרוף את המגרש' },
+      { id: 'health', name: 'שיפור בריאות', icon: '💧', desc: 'מים, תזונה בריאה והתאוששות' },
+      { id: 'confidence', name: 'ביטחון עצמי', icon: '🗣️', desc: 'יוזמה, תקשורת ותחושת מסוגלות ביום-יום' },
+      { id: 'fitness', name: 'כושר והגוף', icon: '💪', desc: 'כוח, זריזות, מראה ושמירה על הגוף' },
+      { id: 'screen', name: 'פחות מסכים', icon: '📵', desc: 'שליטה בזמן מסך וחדות מנטלית' },
+      { id: 'life', name: 'חיים טובים', icon: '✨', desc: 'הרגשה טובה, לימודים, סדר ואנרגיה' }
+    ];
+
+    const RANKS = [
+      { level: 1, name: 'חיים בזבל', minXp: 0 },
+      { level: 2, name: 'מתחיל להשתפר', minXp: 100 },
+      { level: 3, name: 'תופס כיוון רציני', minXp: 250 },
+      { level: 4, name: 'חי בריא ומפוקס', minXp: 450 },
+      { level: 5, name: 'שורף את המגרש', minXp: 700 },
+      { level: 6, name: 'חי את החלום וה-NBA', minXp: 1000 }
+    ];
+
+    const TASK_POOL = [
+      // חלום ה-NBA וכדורסל + אנרגיה למגרש
+      {
+        id: 'nba-1',
+        cat: 'nba',
+        timeSlot: 'אחרי בית ספר',
+        title: 'אש בעיניים לפני אימון!',
+        desc: 'עשה 5 דקות חימום, דמיון מודרך ומוזיקה שמרימה לך את הדופק כדי להגיע לאימון ולשרוף את המגרש.',
+        target: 1,
+        unit: 'הכנה',
+        powerPts: 25,
+        heartPts: 15
+      },
+      {
+        id: 'nba-2',
+        cat: 'nba',
+        timeSlot: 'בזמן אימון',
+        title: 'הכדור מחובר ליד',
+        desc: 'תרגל 12 דקות כדרור ביד החלשה ושליטה בכדור בקצב גבוה בלי להסתכל למטה.',
+        target: 1,
+        unit: 'סשן',
+        powerPts: 30,
+        heartPts: 10
+      },
+      {
+        id: 'nba-3',
+        cat: 'nba',
+        timeSlot: 'בזמן אימון',
+        title: 'זריקות במצב עייפות',
+        desc: 'בסוף אימון או תרגול קליעות, זרוק 25 זריקות בריכוז מלא ובטכניקה נקייה כאילו זה רגע מכריע.',
+        target: 25,
+        unit: 'זריקות',
+        powerPts: 35,
+        heartPts: 15
+      },
+      {
+        id: 'nba-4',
+        cat: 'nba',
+        timeSlot: 'בערב',
+        title: 'מבט של שחקן NBA',
+        desc: 'צפה ב-8 דקות של מהלכי הגנה, קריאת משחק או תנועה ללא כדור של שחקן שאתה מעריץ ורשום טיפ אחד.',
+        target: 1,
+        unit: 'ניתוח',
+        powerPts: 20,
+        heartPts: 15
+      },
+
+      // שיפור בריאות (מים, תזונה והתאוששות)
+      {
+        id: 'health-1',
+        cat: 'health',
+        timeSlot: 'במהלך היום',
+        title: 'לשתות 4 כוסות מים',
+        desc: 'שתה לפחות 4 כוסות מים מלאות במהלך היום כדי לשמור על ריכוז, גוף רענן ואנרגיה לאימון.',
+        target: 4,
+        unit: 'כוסות',
+        powerPts: 20,
+        heartPts: 20
+      },
+      {
+        id: 'health-2',
+        cat: 'health',
+        timeSlot: 'אחרי אימון',
+        title: 'תדלוק חכם אחרי מאמץ',
+        desc: 'אכל ארוחה או חטיף מזין עם חלבון ופחמימה טובה אחרי אימון או בית ספר במקום ג׳אנק מיותר.',
+        target: 1,
+        unit: 'ארוחה',
+        powerPts: 20,
+        heartPts: 20
+      },
+      {
+        id: 'health-3',
+        cat: 'health',
+        timeSlot: 'לפני שינה',
+        title: 'שמירה על מנוחה ושינה',
+        desc: 'הנח את הטלפון בצד 30 דקות לפני השינה כדי שהגוף והשרירים יתאוששו כמו שצריך ליום הבא.',
+        target: 1,
+        unit: 'לילה',
+        powerPts: 15,
+        heartPts: 25
+      },
+
+      // ביטחון עצמי
+      {
+        id: 'conf-1',
+        cat: 'confidence',
+        timeSlot: 'במהלך היום',
+        title: 'שאל אדם אחד לפחות מה השעה',
+        desc: 'פנה בנימוס וביטחון ללפחות אדם אחד היום ושאל אותו מה השעה כדי לתרגל יוזמה וקלילות.',
+        target: 1,
+        unit: 'פנייה',
+        powerPts: 15,
+        heartPts: 25
+      },
+      {
+        id: 'conf-2',
+        cat: 'confidence',
+        timeSlot: 'בבית ספר / בחוץ',
+        title: 'מבט פתוח ואמירת שלום או יום טוב',
+        desc: 'הרם את המבט, חייך ואמור שלום או יום טוב ללפחות אדם אחד בסביבה שלך.',
+        target: 1,
+        unit: 'אינטראקציה',
+        powerPts: 15,
+        heartPts: 25
+      },
+      {
+        id: 'conf-3',
+        cat: 'confidence',
+        timeSlot: 'בכיתה / באימון',
+        title: 'להביע דעה או לשאול שאלה',
+        desc: 'השתתף פעם אחת לפחות בכיתה או באימון — שאל שאלה או תן תגובה ברורה בלי להסס.',
+        target: 1,
+        unit: 'יוזמה',
+        powerPts: 20,
+        heartPts: 25
+      },
+
+      // כושר, מראה ושמירה על הגוף
+      {
+        id: 'fit-1',
+        cat: 'fitness',
+        timeSlot: 'אחרי בית ספר',
+        title: 'כוח וניתור בסיסי',
+        desc: 'בצע 3 סבבים של שכיבות סמיכה, סקוואטים ופלאנק בקצב מדויק.',
+        target: 3,
+        unit: 'סבבים',
+        powerPts: 30,
+        heartPts: 10
+      },
+      {
+        id: 'fit-2',
+        cat: 'fitness',
+        timeSlot: 'אחרי אימון',
+        title: 'שחרור וגמישות של מקצוען',
+        desc: 'הקדש 8 דקות למתיחות רגליים, גב וכתפיים כדי לשמור על גוף גמיש, בריא וללא עומס מיותר.',
+        target: 1,
+        unit: 'מתיחות',
+        powerPts: 20,
+        heartPts: 20
+      },
+      {
+        id: 'fit-3',
+        cat: 'fitness',
+        timeSlot: 'בבוקר / אחרי אימון',
+        title: 'להיראות ולהרגיש חד',
+        desc: 'הקפד על היגיינה, סידור הופעה, שטיפת פנים ויציבה זקופה שמשדרת ביטחון והשקעה עצמית.',
+        target: 1,
+        unit: 'הקפדה',
+        powerPts: 15,
+        heartPts: 25
+      },
+
+      // פחות מסכים
+      {
+        id: 'scr-1',
+        cat: 'screen',
+        timeSlot: 'אחרי בית ספר',
+        title: 'שעת מסכים נקייה לפני המגרש',
+        desc: 'התרחק מרשתות חברתיות וסרטונים לשעה לפחות לפני יציאה לאימון או הכנות.',
+        target: 1,
+        unit: 'שעה',
+        powerPts: 25,
+        heartPts: 20
+      },
+      {
+        id: 'scr-2',
+        cat: 'screen',
+        timeSlot: 'במהלך היום',
+        title: 'בלי גלילה אינסופית במיטה',
+        desc: 'אל תפתח סרטונים או פיד מיד כשאתה קם או נכנס למיטה — התחל וסגור את היום בראש נקי.',
+        target: 1,
+        unit: 'יום',
+        powerPts: 20,
+        heartPts: 20
+      },
+
+      // חיים טובים, הרגשה טובה, לימודים ואנרגיה
+      {
+        id: 'life-1',
+        cat: 'life',
+        timeSlot: 'בבית ספר',
+        title: 'פוקוס בבית ספר שמפנה ראש לאימון',
+        desc: 'סיים משימה או שיעור בית מרכזי בבית הספר כדי להגיע לאימון בראש שקט ובלי דחיינות.',
+        target: 1,
+        unit: 'משימה',
+        powerPts: 20,
+        heartPts: 20
+      },
+      {
+        id: 'life-2',
+        cat: 'life',
+        timeSlot: 'בכל זמן',
+        title: 'פוש של ביטחון והרגשה טובה',
+        desc: 'כתוב או אמור לעצמך 2 דברים שאתה מעריך בעצמך היום כדי לעלות למגרש עם ראש מורם ואנרגיה גבוהה.',
+        target: 1,
+        unit: 'חיזוק',
+        powerPts: 15,
+        heartPts: 25
+      },
+      {
+        id: 'life-3',
+        cat: 'life',
+        timeSlot: 'בערב',
+        title: 'סביבה מסודרת לבוקר טוב',
+        desc: 'סדר תיק, ציוד כדורסל או שולחן ל-3 דקות כדי לפתוח את היום הבא ברוגע ובשליטה.',
+        target: 1,
+        unit: 'סידור',
+        powerPts: 15,
+        heartPts: 15
+      }
+    ];
+
+    function getTodayKey() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getYesterdayKey() {
+      const now = new Date();
+      now.setDate(now.getDate() - 1);
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatHebrewDate() {
+      return new Date().toLocaleDateString('he-IL', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      });
+    }
+
+    function hashString(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return Math.abs(h);
+    }
+
+    function pickDailyTasks(dateKey, salt = 0) {
+      const catOrder = ['nba', 'health', 'confidence', 'fitness', 'screen', 'life'];
+      const chosen = [];
+      const usedIds = new Set();
+
+      catOrder.forEach((catId, idx) => {
+        const pool = TASK_POOL.filter((t) => t.cat === catId);
+        const seed = hashString(`${dateKey}-${catId}-${idx}-${salt}`);
+        const item = pool[seed % pool.length];
+        chosen.push(item);
+        usedIds.add(item.id);
+      });
+
+      const remaining = TASK_POOL.filter((t) => !usedIds.has(t.id));
+      if (remaining.length > 0) {
+        const extraSeed = hashString(`${dateKey}-extra-${salt}`);
+        chosen.push(remaining[extraSeed % remaining.length]);
+      }
+
+      return chosen;
+    }
+
+    function createInitialState(todayKey) {
+      return {
+        version: 1,
+        dateKey: todayKey,
+        salt: 0,
+        activeCategory: 'all',
+        totalPower: 0,
+        totalHeart: 0,
+        streak: 0,
+        lastStreakQualifiedDate: null,
+        lastStreakQualifiedSalt: null,
+        dailyTasks: pickDailyTasks(todayKey, 0),
+        progress: {},
+        journals: {}
+      };
+    }
+
+    async function loadState() {
+      const todayKey = getTodayKey();
+      const saved = IS_PREVIEW ? null : await window.loadData();
+      if (!saved) return createInitialState(todayKey);
+
+      const loaded = {
+        ...createInitialState(todayKey),
+        ...saved
+      };
+
+      if (loaded.dateKey !== todayKey) {
+        loaded.dateKey = todayKey;
+        loaded.salt = (loaded.salt || 0) + 1;
+        loaded.lastStreakQualifiedDate = null;
+        loaded.lastStreakQualifiedSalt = null;
+        loaded.dailyTasks = pickDailyTasks(todayKey, loaded.salt);
+        loaded.progress = {};
+      }
+
+      if (!Array.isArray(loaded.dailyTasks) || loaded.dailyTasks.length === 0) {
+        loaded.dailyTasks = pickDailyTasks(todayKey, loaded.salt || 0);
+      }
+
+      return loaded;
+    }
+
+    let state = null;
+    let toastTimer = null;
+
+    // מחזיר true אם השמירה הצליחה. הודעת שגיאה מוצגת על ידי storage.js
+    async function saveState() {
+      if (IS_PREVIEW) return false;
+      try {
+        await window.saveData(state);
+        return true;
+      } catch (err) {
+        return false;
+      }
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toastMessage');
+      toast.textContent = message;
+      toast.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2800);
+    }
+
+    function getTotalXp() {
+      return (state.totalPower || 0) + (state.totalHeart || 0);
+    }
+
+    function getRankInfo(xp) {
+      let current = RANKS[0];
+      let next = RANKS[RANKS.length - 1];
+
+      for (let i = 0; i < RANKS.length; i++) {
+        if (xp >= RANKS[i].minXp) {
+          current = RANKS[i];
+          next = RANKS[i + 1] || null;
+        }
+      }
+
+      if (!next) {
+        return {
+          current,
+          next: null,
+          inLevelXp: xp - current.minXp,
+          neededXp: 100,
+          percent: 100
+        };
+      }
+
+      const span = next.minXp - current.minXp;
+      const into = Math.max(0, xp - current.minXp);
+      const percent = Math.min(100, Math.round((into / span) * 100));
+
+      return {
+        current,
+        next,
+        inLevelXp: into,
+        neededXp: span,
+        percent
+      };
+    }
+
+    function isTaskCompleted(task) {
+      const currentVal = state.progress[task.id] || 0;
+      return currentVal >= task.target;
+    }
+
+    function getCompletedTasksCount() {
+      return state.dailyTasks.filter((t) => isTaskCompleted(t)).length;
+    }
+
+    function syncStreakForToday() {
+      const completedCount = getCompletedTasksCount();
+      const todayKey = state.dateKey;
+      const currentSalt = state.salt || 0;
+      const alreadyQualifiedInThisRound =
+        state.lastStreakQualifiedDate === todayKey && state.lastStreakQualifiedSalt === currentSalt;
+
+      if (completedCount >= 3) {
+        if (!alreadyQualifiedInThisRound) {
+          state.streak = (state.streak || 0) + 1;
+          state.lastStreakQualifiedDate = todayKey;
+          state.lastStreakQualifiedSalt = currentSalt;
+          showToast(`🔥 רצף יומי עלה! השלמת לפחות 3 משימות (${state.streak} ימים)`);
+        }
+      } else if (alreadyQualifiedInThisRound) {
+        state.streak = Math.max(0, (state.streak || 1) - 1);
+        state.lastStreakQualifiedDate = null;
+        state.lastStreakQualifiedSalt = null;
+      }
+    }
+
+    function completeTask(taskId) {
+      const task = state.dailyTasks.find((t) => t.id === taskId);
+      if (!task) return;
+
+      const prevVal = state.progress[taskId] || 0;
+      if (prevVal >= task.target) {
+        showToast('המשימה הזו כבר הושלמה היום! 💪');
+        return;
+      }
+
+      const nextVal = Math.min(task.target, prevVal + 1);
+      state.progress[taskId] = nextVal;
+
+      const unitPower = Math.max(1, Math.round(task.powerPts / task.target));
+      const unitHeart = Math.max(1, Math.round(task.heartPts / task.target));
+
+      state.totalPower += unitPower;
+      state.totalHeart += unitHeart;
+
+      syncStreakForToday();
+      saveState();
+      renderAll();
+
+      if (nextVal >= task.target) {
+        showToast(`כל הכבוד! השלמת "${task.title}" (+${unitPower}💪 +${unitHeart}❤️)`);
+      } else {
+        showToast(`התקדמת ב-"${task.title}" (${nextVal}/${task.target}) · +${unitPower}💪 +${unitHeart}❤️`);
+      }
+    }
+
+    function renderHeaderStats() {
+      const xp = getTotalXp();
+      const rankInfo = getRankInfo(xp);
+      const completedCount = getCompletedTasksCount();
+      const totalTasks = state.dailyTasks.length;
+
+      document.getElementById('todayDateBadge').textContent = `📅 ${formatHebrewDate()}`;
+      document.getElementById('totalPowerDisplay').textContent = state.totalPower;
+      document.getElementById('totalHeartDisplay').textContent = state.totalHeart;
+      document.getElementById('rankTitleDisplay').textContent = `דרגה ${rankInfo.current.level} · ${rankInfo.current.name}`;
+      document.getElementById('streakCountDisplay').textContent = `${state.streak} ${state.streak === 1 ? 'יום' : 'ימים'}`;
+
+      if (rankInfo.next) {
+        document.getElementById('rankProgressLabel').textContent = `לדרגה ${rankInfo.next.level}: ${rankInfo.next.name}`;
+        document.getElementById('xpFractionText').textContent = `${rankInfo.inLevelXp} / ${rankInfo.neededXp} XP`;
+        document.getElementById('xpProgressBar').style.width = `${rankInfo.percent}%`;
+        document.getElementById('xpProgressBar').textContent = rankInfo.percent >= 15 ? `${rankInfo.percent}%` : '';
+      } else {
+        document.getElementById('rankProgressLabel').textContent = 'הגעת לדרגה הגבוהה ביותר!';
+        document.getElementById('xpFractionText').textContent = `${xp} XP`;
+        document.getElementById('xpProgressBar').style.width = '100%';
+        document.getElementById('xpProgressBar').textContent = 'MAX';
+      }
+
+      const goalReached = completedCount >= 3;
+      const goalTextEl = document.getElementById('dailyGoalStatusText');
+      goalTextEl.textContent = goalReached
+        ? `יעד הרצף היומי הושג! השלמת ${completedCount} מתוך ${totalTasks} משימות היום`
+        : `יעד רצף יומי: השלם לפחות 3 משימות היום (${Math.min(3, completedCount)} / 3 · סה"כ ${completedCount}/${totalTasks})`;
+
+      const dotsContainer = document.getElementById('threeTaskDots');
+      dotsContainer.innerHTML = '';
+      for (let i = 0; i < 3; i++) {
+        const dot = document.createElement('span');
+        const filled = i < completedCount;
+        dot.className = `w-4 h-4 rounded-full border-2 border-[#e63928] inline-block transition ${
+          filled ? 'bg-[#22c55e] scale-110' : 'bg-white'
+        }`;
+        dotsContainer.appendChild(dot);
+      }
+    }
+
+    function renderCategoriesAndRanks() {
+      const catContainer = document.getElementById('categoriesContainer');
+      catContainer.innerHTML = '';
+
+      CATEGORIES.forEach((cat) => {
+        const isActive = state.activeCategory === cat.id;
+        const count = cat.id === 'all'
+          ? state.dailyTasks.length
+          : state.dailyTasks.filter((t) => t.cat === cat.id).length;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `cat-btn w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl font-extrabold text-sm sm:text-base cursor-pointer ${
+          isActive ? 'active' : 'bg-[#ffe699] text-[#2d1e12]'
+        }`;
+        btn.innerHTML = `
+          <span class="flex items-center gap-2.5">
+            <span class="text-xl">${cat.icon}</span>
+            <span>${cat.name}</span>
+          </span>
+          <span class="text-xs px-2 py-0.5 rounded-full ${
+            isActive ? 'bg-white/25 text-white' : 'bg-[#ffbe6b] text-[#2d1e12]'
+          }">${count}</span>
+        `;
+        btn.addEventListener('click', () => {
+          state.activeCategory = cat.id;
+          renderCategoriesAndRanks();
+          renderTasks();
+        });
+        catContainer.appendChild(btn);
+      });
+
+      const xp = getTotalXp();
+      const ranksList = document.getElementById('ranksList');
+      ranksList.innerHTML = '';
+      RANKS.forEach((r) => {
+        const unlocked = xp >= r.minXp;
+        const li = document.createElement('li');
+        li.className = `flex items-center justify-between px-2.5 py-1.5 rounded-xl ${
+          unlocked ? 'bg-emerald-100/90 text-emerald-950' : 'bg-amber-100/60 text-[#7c5838]'
+        }`;
+        li.innerHTML = `
+          <span>${unlocked ? '✅' : '🔒'} דרגה ${r.level}: ${r.name}</span>
+          <span class="text-xs">${r.minXp} XP</span>
+        `;
+        ranksList.appendChild(li);
+      });
+    }
+
+    function renderTasks() {
+      const activeCatObj = CATEGORIES.find((c) => c.id === state.activeCategory) || CATEGORIES[0];
+      document.getElementById('activeCategoryTitle').textContent = activeCatObj.name;
+      document.getElementById('activeCategoryDesc').textContent = activeCatObj.desc;
+
+      const filteredTasks = state.activeCategory === 'all'
+        ? state.dailyTasks
+        : state.dailyTasks.filter((t) => t.cat === state.activeCategory);
+
+      const completedInView = filteredTasks.filter((t) => isTaskCompleted(t)).length;
+      document.getElementById('completedCountBadge').textContent = `${completedInView} / ${filteredTasks.length}`;
+
+      const container = document.getElementById('tasksContainer');
+      container.innerHTML = '';
+
+      if (filteredTasks.length === 0) {
+        container.innerHTML = `
+          <div class="bg-[#fff8dc] border-2 border-[#e63928]/40 rounded-3xl p-6 text-center font-bold">
+            אין כרגע משימה בקטגוריה הזו בלוח של היום — נסה ללחוץ על "החלף משימות היום" או לבחור "משימות יומיות".
+          </div>
+        `;
+        return;
+      }
+
+      filteredTasks.forEach((task) => {
+        const currentVal = state.progress[task.id] || 0;
+        const done = currentVal >= task.target;
+        const pct = Math.min(100, Math.round((currentVal / task.target) * 100));
+        const catObj = CATEGORIES.find((c) => c.id === task.cat) || CATEGORIES[1];
+
+        const card = document.createElement('article');
+        card.className = `task-pill p-3.5 sm:px-5 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
+          done ? 'opacity-90' : ''
+        }`;
+
+        card.innerHTML = `
+          <div class="flex items-start sm:items-center gap-3.5 flex-1">
+            <button
+              type="button"
+              data-task-id="${task.id}"
+              class="complete-task-btn shrink-0 w-20 sm:w-24 py-2.5 px-2 rounded-2xl border-2 font-display font-black text-xs sm:text-sm leading-tight text-center cursor-pointer transition ${
+                done
+                  ? 'bg-emerald-500 text-white border-emerald-800 shadow-inner'
+                  : 'bg-[#ffd89b] hover:bg-[#ffe6bd] text-[#2d1e12] border-[#c92a2a] shadow'
+              }"
+            >
+              ${done ? 'הושלם! ✓' : 'סימון שעשיתי'}
+            </button>
+
+            <div class="flex items-center gap-3 sm:gap-4 text-center shrink-0">
+              <div>
+                <div class="text-xl sm:text-2xl leading-none">💪</div>
+                <span class="inline-block mt-1 text-xs font-extrabold bg-[#ff8c3b] text-white border border-[#b91c1c] rounded-full px-2 py-0.5">
+                  +${task.powerPts}
+                </span>
+              </div>
+              <div>
+                <div class="text-xl sm:text-2xl leading-none">❤️</div>
+                <span class="inline-block mt-1 text-xs font-extrabold bg-[#ff6b6b] text-white border border-[#b91c1c] rounded-full px-2 py-0.5">
+                  +${task.heartPts}
+                </span>
+              </div>
+            </div>
+
+            <div class="flex-1 min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="font-display font-black text-lg sm:text-xl text-[#2d1e12]">
+                  ${task.title}
+                </h3>
+                <span class="text-[11px] font-extrabold bg-[#fff8dc] text-[#7c3f12] border border-[#e63928]/40 px-2 py-0.5 rounded-full">
+                  ${catObj.name}
+                </span>
+                <span class="text-[11px] font-bold bg-white/75 text-[#2d1e12] border border-[#2d1e12]/20 px-2 py-0.5 rounded-full">
+                  🕒 ${task.timeSlot}
+                </span>
+              </div>
+              <p class="text-xs sm:text-sm font-semibold text-[#3d2817] mt-0.5">
+                ${task.desc}
+              </p>
+
+              <div class="mt-2 flex items-center gap-2.5">
+                <span class="text-xs font-extrabold text-[#2d1e12] whitespace-nowrap">
+                  ${currentVal}/${task.target} ${task.unit}
+                </span>
+                <div class="flex-1 h-3.5 rounded-full bg-[#fff3d6] border border-[#c92a2a] overflow-hidden">
+                  <div
+                    class="h-full rounded-full transition-all duration-300 ${
+                      done ? 'bg-emerald-500' : 'bg-gradient-to-r from-[#ff7b29] to-[#e63928]'
+                    }"
+                    style="width: ${pct}%"
+                  ></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="hidden md:flex items-center justify-center w-12 h-12 rounded-2xl bg-[#e63928] text-white text-2xl shadow shrink-0">
+            ${catObj.icon}
+          </div>
+        `;
+
+        container.appendChild(card);
+      });
+
+      container.querySelectorAll('.complete-task-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          completeTask(btn.getAttribute('data-task-id'));
+        });
+      });
+    }
+
+    function renderJournal() {
+      const textarea = document.getElementById('dailyJournalInput');
+      textarea.value = state.journals[state.dateKey] || '';
+    }
+
+    async function saveJournal(notify = false) {
+      const textarea = document.getElementById('dailyJournalInput');
+      const statusEl = document.getElementById('journalSavedStatus');
+      state.journals[state.dateKey] = textarea.value;
+      if (IS_PREVIEW) return;
+
+      statusEl.textContent = 'שומר...';
+      const saved = await saveState();
+      statusEl.textContent = saved ? 'נשמר ✓' : 'לא נשמר!';
+      if (saved && notify) {
+        showToast('סיכום היום נשמר בהצלחה! 📓');
+      }
+    }
+
+    function bindEvents() {
+      document.getElementById('rerollTasksBtn').addEventListener('click', () => {
+        state.salt = (state.salt || 0) + 1;
+        state.dailyTasks = pickDailyTasks(state.dateKey, state.salt);
+        state.progress = {};
+        saveState();
+        renderAll();
+        showToast('הוחלפו משימות היום לסט חדש! השלם 3 משימות כדי לקדם את הרצף 🔄');
+      });
+
+      document.getElementById('resetDayBtn').addEventListener('click', () => {
+        state.progress = {};
+        syncStreakForToday();
+        saveState();
+        renderAll();
+        showToast('סימוני המשימות של היום אופסו');
+      });
+
+      const journalInput = document.getElementById('dailyJournalInput');
+      journalInput.addEventListener('input', () => {
+        saveJournal(false);
+      });
+
+      document.getElementById('saveJournalBtn').addEventListener('click', () => {
+        saveJournal(true);
+      });
+    }
+
+    function renderAll() {
+      renderHeaderStats();
+      renderCategoriesAndRanks();
+      renderTasks();
+      renderJournal();
+    }
+
+    async function start() {
+      state = await loadState();
+      bindEvents();
+      renderAll();
+      document.getElementById('journalSavedStatus').textContent = JOURNAL_STATUS;
+      const app = document.getElementById('app');
+      app.inert = false;
+      app.style.opacity = '';
+    }
+
+    // אם הטעינה נכשלת, storage.js מציג הודעה והדף נשאר נעול
+    start().catch((err) => console.error(err));
+  </script>
+</body>
+</html>
