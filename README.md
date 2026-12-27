@@ -1,5 +1,7 @@
 # Training tracker
 
+Live at https://training.gombosh.com
+
 - `public/index.html`: the site. For a new version, replace only this file.
 - `public/storage.js`: loads and saves the data through the API
 - `gemini-prompt.txt`: rules to paste into a new Gemini chat, together with the current `index.html`
