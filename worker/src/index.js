@@ -1,3 +1,4 @@
+import { findDataLoss } from "./guard.js";
 import { servePage, pagesApi } from "./pages.js";
 
 const MAX_BYTES = 500_000;
@@ -62,6 +63,14 @@ async function save(request, db, reply) {
   const { baseRev, data } = body ?? {};
   if (!Number.isInteger(baseRev) || baseRev < 0 || data === null || typeof data !== "object") {
     return reply(400, { error: "invalid_body" });
+  }
+
+  const current = await latest(db);
+  if (current.rev !== baseRev) return reply(409, { error: "conflict" });
+  const reason = findDataLoss(current.data, data);
+  if (reason) {
+    console.warn("Refused save:", reason);
+    return reply(422, { error: "data_loss", reason });
   }
 
   // Inserts only if nobody saved since baseRev, so a stale device can't overwrite newer data.

@@ -11,6 +11,7 @@
   let pending = null;  // newest JSON not saved yet
   let running = null;  // save loop in progress
   let stale = false;   // another device saved first
+  let refused = false; // the server refused the save because it would wipe data
   let timer = null;    // short wait, so typing doesn't save on every letter
   let waitingSince = 0;
   let waiting = null;  // promise shared by the calls made during that wait
@@ -77,6 +78,8 @@
         stale = true;
         throw new Error("Changed on another device");
       }
+      refused = res.status === 422;
+      if (refused) throw new Error("Refused, data would be lost: " + (await res.json()).reason);
       if (!res.ok) throw new Error("Save failed: " + res.status);
       rev = (await res.json()).rev;
       if (pending === json) pending = null;
@@ -88,6 +91,7 @@
     running ??= flush()
       .catch((err) => {
         if (stale) banner("הנתונים עודכנו במכשיר אחר. השינוי האחרון לא נשמר.", "טען מחדש", () => { pending = null; location.reload(); });
+        else if (refused) banner("השינוי לא נשמר: הדף ניסה למחוק נתונים שמורים. הנתונים בטוחים. כדאי לחזור לגרסה קודמת של הדף.", "לניהול האתר", () => { pending = null; location.href = "/manage/"; });
         else banner("השינוי לא נשמר!", "נסה שוב", () => startSave().catch(() => {}));
         throw err;
       })

@@ -14,6 +14,8 @@ The API needs a secret called `PASSCODE` with at least 16 characters, set in the
 
 Uploaded pages are in the `pages` table (the newest row is live, the last 100 are kept). `/manage` uses the same passcode as the site. Create the table before deploying: `npx wrangler d1 migrations apply training-tracker --remote`, or run `worker/migrations/0002_pages.sql` in the D1 console.
 
+A save that would wipe data is refused (`worker/src/guard.js`): a missing field, a big drop in points, lost journal days, or much smaller data. To wipe data on purpose, add a row to `saves` in the D1 console.
+
 ## Recover older data
 
 The last 500 saves are kept. In the Cloudflare dashboard, open the D1 database's console and list them:
