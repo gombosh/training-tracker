@@ -1,3 +1,5 @@
+import { servePage, pagesApi } from "./pages.js";
+
 const MAX_BYTES = 500_000;
 const KEEP_VERSIONS = 500;
 const MIN_PASSCODE = 16;
@@ -7,13 +9,19 @@ export default {
     const reply = (status, body) =>
       Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 
-    if (new URL(request.url).pathname !== "/data") return reply(404, { error: "not_found" });
+    const path = new URL(request.url).pathname;
+    const isPages = path === "/pages" || path.startsWith("/pages/");
+    if ((path === "/" || path === "/index.html") && ["GET", "HEAD"].includes(request.method)) {
+      return servePage(request, env);
+    }
+    if (path !== "/data" && !isPages) return reply(404, { error: "not_found" });
 
     try {
       if (!env.PASSCODE || env.PASSCODE.length < MIN_PASSCODE) {
         return reply(500, { error: "passcode_missing_or_too_short" });
       }
       if (!(await authorized(request, env.PASSCODE))) return reply(401, { error: "bad_passcode" });
+      if (isPages) return await pagesApi(request, env, path, reply);
       if (request.method === "GET") return reply(200, await latest(env.DB));
       if (request.method === "PUT") return await save(request, env.DB, reply);
       return reply(405, { error: "method_not_allowed" });

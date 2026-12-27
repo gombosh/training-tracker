@@ -2,7 +2,8 @@
 
 Live at https://training.gombosh.com
 
-- `public/index.html`: the site. For a new version, replace only this file.
+- `public/index.html`: the original site. It is live only until the first upload from `/manage`; after that, changing it here does not change the live site.
+- `public/manage/index.html`: the page manager at https://training.gombosh.com/manage. Upload, preview, publish and restore versions of the site's page. It can't change itself, `storage.js` or the Worker.
 - `public/storage.js`: loads and saves the data through the API
 - `gemini-prompt.txt`: rules to paste into a new Gemini chat, together with the current `index.html`
 - `worker/`: a Cloudflare Worker that serves `public/` and the API, with a D1 database called `training-tracker`
@@ -10,6 +11,8 @@ Live at https://training.gombosh.com
 Cloudflare deploys everything when `main` changes. Its root directory setting is `worker`.
 
 The API needs a secret called `PASSCODE` with at least 16 characters, set in the Cloudflare dashboard. Never commit it. Until it is set, every request is refused.
+
+Uploaded pages are in the `pages` table (the newest row is live, the last 100 are kept). `/manage` uses the same passcode as the site. Create the table before deploying: `npx wrangler d1 migrations apply training-tracker --remote`, or run `worker/migrations/0002_pages.sql` in the D1 console.
 
 ## Recover older data
 

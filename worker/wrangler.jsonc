@@ -5,8 +5,9 @@
   // Public address. Cloudflare creates the DNS record and certificate on deploy.
   "routes": [{ "pattern": "training.gombosh.com", "custom_domain": true }],
   "workers_dev": true,
-  // The site itself. Anything not found here goes to src/index.js.
-  "assets": { "directory": "../public" },
+  // Static files. The home page goes to src/index.js first, which serves the newest uploaded
+  // version. Anything not found here goes to src/index.js too.
+  "assets": { "directory": "../public", "binding": "ASSETS", "run_worker_first": ["/", "/index.html"] },
   "d1_databases": [
     {
       "binding": "DB",
