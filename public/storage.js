@@ -122,6 +122,30 @@
     if (w) startSave().then(w.resolve, w.reject);
   }
 
+  // Link to the page manager. It is added here, not in the page, so that every uploaded version has it.
+  // It sits after the page's content, so it never covers anything.
+  function addManageLink() {
+    const box = document.createElement("div");
+    box.dir = "rtl";
+    box.style.cssText = "position:relative;z-index:20;width:100%;clear:both;padding:16px 12px 28px;text-align:center";
+    const link = document.createElement("a");
+    link.id = "manage-link";
+    link.href = "/manage/";
+    link.textContent = "🛠️ ניהול האתר";
+    link.style.cssText = "display:inline-block;padding:11px 20px;border-radius:12px;background:#2d1e12;color:#fff;font:600 16px sans-serif;text-decoration:none";
+    link.onclick = async (e) => {
+      if (pending === null) return;
+      e.preventDefault(); // finish saving first; if that fails, the browser asks before leaving
+      saveNow();
+      try { await running; } catch {}
+      location.href = link.href;
+    };
+    box.append(link);
+    document.body.append(box);
+  }
+  if (document.readyState === "loading") addEventListener("DOMContentLoaded", addManageLink);
+  else addManageLink();
+
   addEventListener("online", () => { if (pending !== null && !stale) startSave().catch(() => {}); });
   addEventListener("beforeunload", (e) => { if (pending !== null) e.preventDefault(); });
 

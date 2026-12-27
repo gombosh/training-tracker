@@ -4,8 +4,8 @@ Live at https://training.gombosh.com
 
 - `public/index.html`: the original site. It is live only until the first upload from `/manage`; after that, changing it here does not change the live site.
 - `public/manage/index.html`: the page manager at https://training.gombosh.com/manage. Upload, preview, publish and restore versions of the site's page. It can't change itself, `storage.js` or the Worker.
-- `public/storage.js`: loads and saves the data through the API
-- `gemini-prompt.txt`: rules to paste into a new Gemini chat, together with the current `index.html`
+- `public/storage.js`: loads and saves the data through the API, and adds the link to `/manage` at the bottom of the page
+- `public/gemini-prompt.txt`: rules to give a new Gemini chat, together with the current page. Both can be downloaded from `/manage`
 - `worker/`: a Cloudflare Worker that serves `public/` and the API, with a D1 database called `training-tracker`
 
 Cloudflare deploys everything when `main` changes. Its root directory setting is `worker`.
