@@ -4,17 +4,9 @@ const MIN_PASSCODE = 16;
 
 export default {
   async fetch(request, env) {
-    const cors = {
-      "Access-Control-Allow-Origin": env.ALLOWED_ORIGIN,
-      "Access-Control-Allow-Methods": "GET, PUT, OPTIONS",
-      "Access-Control-Allow-Headers": "Authorization, Content-Type",
-      "Access-Control-Max-Age": "86400",
-      "Cache-Control": "no-store",
-      Vary: "Origin",
-    };
-    const reply = (status, body) => Response.json(body, { status, headers: cors });
+    const reply = (status, body) =>
+      Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 
-    if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
     if (new URL(request.url).pathname !== "/data") return reply(404, { error: "not_found" });
 
     try {

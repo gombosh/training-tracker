@@ -2,8 +2,6 @@
 // await loadData()      -> the saved object, or null if nothing is saved yet
 // await saveData(data)  -> saves the whole object
 (() => {
-  const API_URL = "https://training-tracker-api.YOUR-SUBDOMAIN.workers.dev";
-
   // Only the passcode is kept in the browser. If it is cleared, he just types it again.
   const PASS_KEY = "training-passcode";
   let passcode = "";
@@ -41,7 +39,7 @@
         passcode = (prompt(question) ?? "").trim();
         if (!passcode) throw new Error("No passcode");
       }
-      const res = await fetch(API_URL + "/data", {
+      const res = await fetch("/data", {
         method,
         body,
         keepalive: !!body && body.length < 20000, // lets a last save finish while the page closes

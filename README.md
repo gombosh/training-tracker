@@ -1,11 +1,11 @@
 # Training tracker
 
-- `index.html`: the site. For a new version, replace only this file.
-- `storage.js`: loads and saves the data through the API
+- `public/index.html`: the site. For a new version, replace only this file.
+- `public/storage.js`: loads and saves the data through the API
 - `gemini-prompt.txt`: rules to paste into a new Gemini chat, together with the current `index.html`
-- `worker/`: the API, a Cloudflare Worker with a D1 database called `training-tracker`
+- `worker/`: a Cloudflare Worker that serves `public/` and the API, with a D1 database called `training-tracker`
 
-GitHub Pages serves the site from `main`. Cloudflare deploys `worker/` when `main` changes.
+Cloudflare deploys everything when `main` changes. Its root directory setting is `worker`.
 
 The API needs a secret called `PASSCODE` with at least 16 characters, set in the Cloudflare dashboard. Never commit it. Until it is set, every request is refused.
 

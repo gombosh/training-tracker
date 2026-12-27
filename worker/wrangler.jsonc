@@ -2,10 +2,8 @@
   "name": "training-tracker-api",
   "main": "src/index.js",
   "compatibility_date": "2026-01-01",
-  "vars": {
-    // Origin only: no path and no trailing slash
-    "ALLOWED_ORIGIN": "https://gombosh.github.io"
-  },
+  // The site itself. Anything not found here goes to src/index.js.
+  "assets": { "directory": "../public" },
   "d1_databases": [
     {
       "binding": "DB",
