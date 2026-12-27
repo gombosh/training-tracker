@@ -1,4 +1,4 @@
-// Saves the training data in the cloud. Doron owns this file; the AI never edits it.
+// Saves the training data in the cloud. Not part of the site design: the AI never edits this file.
 // await loadData()      -> the saved object, or null if nothing is saved yet
 // await saveData(data)  -> saves the whole object
 (() => {
